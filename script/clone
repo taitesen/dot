@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+git clone --filter=blob:none --no-checkout https://github.com/"$1"
+repo_name=$(basename "$1")
+repo_name=${repo_name%.git}
+cd "$repo_name" || exit
+
+git sparse-checkout init --cone
+git sparse-checkout set "$2"
+git checkout

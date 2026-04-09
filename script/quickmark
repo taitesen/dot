@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+bookmark_file="$HOME/.quickmarks"
+browser_list="$HOME/.yt_list"
+
+if [[ ! -f "$bookmark_file" || ! -f "$browser_list" ]]; then
+    touch "$bookmark_file" "$browser_list"
+    if [[ ! -s "$browser_list" ]]; then
+        printf "Zen-browser\nBrave" > "$browser_list"
+    fi
+fi
+
+selected=$(cat "$bookmark_file" | fzf --border=top --border-label=" Quickmarks " --color="gutter:#1d2021 current-fg:#bbac9b current-bg:#1d2021 current-hl:#bbab9b query:#bbac9b info:#bbac9b border:#bbac9b label:#bbac9b:bold prompt:#bbac9b pointer:#bbac9b" --prompt=" ")
+
+if [ -z "$selected" ]; then
+    exit 1
+fi
+
+# Extract URL and ensure it's not empty
+url=$(echo "$selected" | cut -d' ' -f2)
+if [ -n "$url" ]; then
+    choice=$(cat "$browser_list" | fzf --border=top --border-label=" Browser List " --color="gutter:#1d2021 current-fg:#bbac9b current-bg:#1d2021 current-hl:#bbab9b query:#bbac9b info:#bbac9b border:#bbac9b label:#bbac9b:bold prompt:#bbac9b pointer:#bbac9b" --prompt=" ")
+
+    if [ -z "$choice" ]; then
+        exit 1
+    fi
+
+    if [[ $choice == "Zen-browser" ]];then
+        (setsid zen-browser "$url" >/dev/null 2>&1 &)
+        sleep 0.5
+        disown
+        exit 0
+    elif [[ $choice == "Brave" ]]; then
+        (setsid brave-nightly "$url" >/dev/null 2>&1 &)
+        sleep 0.5
+        disown
+        exit 0
+    fi
+
+fi

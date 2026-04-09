@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+DIR="$HOME/Videos/ffmpeg"
+mkdir -p "$DIR"
+
+TIMESTAMP="$(date '+%Y-%m-%d_%H-%M-%S')"
+VID_TMP="$DIR/screen_${TIMESTAMP}.nut"
+AUD_TMP="$DIR/audio_${TIMESTAMP}.wav"
+FINAL_OUT="$DIR/recording_${TIMESTAMP}.mkv"
+ICON_PATH="/tmp/recordingicon"
+
+record() {
+  # Toggle mic
+  amixer set Capture toggle
+
+  # Start audio recording
+  # ffmpeg -y -f alsa -i default -af "afftdn=nf=-80" "$AUD_TMP" &
+  ffmpeg -y -f pulse -i default -af "afftdn=nf=-80" "$AUD_TMP" &
+  echo $! >/tmp/audpid
+
+  # Start screen recording
+  wf-recorder -f "$VID_TMP" &
+  echo $! >/tmp/recpid
+
+  notify-send "RECORDING" "started with mic"
+}
+
+end() {
+  kill -15 "$(cat /tmp/recpid)" "$(cat /tmp/audpid)" 2>/dev/null
+  rm -f /tmp/recpid /tmp/audpid
+
+  # Toggle mic off
+  amixer set Capture toggle
+
+  echo "" >"$ICON_PATH"
+
+  notify-send "RECORDING" "ended and saved"
+}
+
+([[ -f /tmp/recpid ]] && end && exit 0) || record

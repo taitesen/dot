@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+books="$HOME/Documents/book"
+selected=$(find "$books" -type f -name "*.pdf" | sed "s|.*/||" | fzf --reverse --border=top --border-label=" CHOOSE A PDF " --color="gutter:#000000 current-fg:#bbac9b current-bg:#000000 current-hl:#bbab9b query:#bbac9b info:#bbac9b border:#bbac9b label:#bbac9b:bold prompt:#bbac9b pointer:#bbac9b" --prompt="󰭎 ")
+
+if [ -z "$selected" ]; then
+    exit 1
+fi
+
+pdf=$(echo "$selected")
+if [ -n "$pdf" ]; then
+    (setsid sioyek "$books/$pdf" >/dev/null 2>&1 &)
+    sleep 0.3
+    disown
+    exit 0
+fi
